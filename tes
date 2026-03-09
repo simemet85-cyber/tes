@@ -1,0 +1,140 @@
+-- Script rusuh Brookhaven ultimate dengan UI
+local player = game.Players.LocalPlayer
+local RunService = game:GetService("RunService")
+
+-- Buat UI
+local ScreenGui = Instance.new("ScreenGui")
+local Frame = Instance.new("Frame")
+local ToggleButton = Instance.new("TextButton")
+local KillAllButton = Instance.new("TextButton")
+local SpeedSlider = Instance.new("Slider")
+local FireButton = Instance.new("TextButton")
+local SizeToggleButton = Instance.new("TextButton")
+local SizeSlider = Instance.new("Slider")
+local FlinkButton = Instance.new("TextButton")
+
+ScreenGui.Parent = player.PlayerGui
+Frame.Parent = ScreenGui
+Frame.Size = UDim2.new(0, 200, 0, 300)
+Frame.Position = UDim2.new(0.5, -100, 0.5, -150)
+
+ToggleButton.Parent = Frame
+ToggleButton.Size = UDim2.new(1, 0, 0.16, 0)
+ToggleButton.Text = "Nyalain Rusuh"
+
+KillAllButton.Parent = Frame
+KillAllButton.Size = UDim2.new(1, 0, 0.16, 0)
+KillAllButton.Position = UDim2.new(0, 0, 0.16, 0)
+KillAllButton.Text = "Kill All Player"
+
+SpeedSlider.Parent = Frame
+SpeedSlider.Size = UDim2.new(1, 0, 0.16, 0)
+SpeedSlider.Position = UDim2.new(0, 0, 0.32, 0)
+
+FireButton.Parent = Frame
+FireButton.Size = UDim2.new(1, 0, 0.16, 0)
+FireButton.Position = UDim2.new(0, 0, 0.48, 0)
+FireButton.Text = "Fire Player"
+
+SizeToggleButton.Parent = Frame
+SizeToggleButton.Size = UDim2.new(1, 0, 0.16, 0)
+SizeToggleButton.Position = UDim2.new(0, 0, 0.64, 0)
+SizeToggleButton.Text = "Nyalain Membesar"
+
+SizeSlider.Parent = Frame
+SizeSlider.Size = UDim2.new(1, 0, 0.16, 0)
+SizeSlider.Position = UDim2.new(0, 0, 0.8, 0)
+
+FlinkButton.Parent = Frame
+FlinkButton.Size = UDim2.new(1, 0, 0.16, 0)
+FlinkButton.Position = UDim2.new(0, 0, 0.96, 0)
+FlinkButton.Text = "Flink All Player"
+
+local rusuh = false
+local speed = 16
+local fire = false
+local membesar = false
+local size = 1
+local flink = false
+
+ToggleButton.MouseButton1Click:Connect(function()
+    rusuh = not rusuh
+    ToggleButton.Text = rusuh and "Matikan Rusuh" or "Nyalain Rusuh"
+end)
+
+KillAllButton.MouseButton1Click:Connect(function()
+    for _, plr in pairs(game.Players:GetPlayers()) do
+        if plr ~= player then
+            plr.Character.Humanoid.Health = 0
+        end
+    end
+end)
+
+SpeedSlider.Value = speed
+SpeedSlider:GetPropertyChangedSignal("Value"):Connect(function()
+    speed = SpeedSlider.Value
+    player.Character.Humanoid.WalkSpeed = speed
+end)
+
+FireButton.MouseButton1Click:Connect(function()
+    fire = not fire
+    FireButton.Text = fire and "Stop Fire" or "Fire Player"
+    while fire do
+        for _, plr in pairs(game.Players:GetPlayers()) do
+            if plr ~= player and plr.Character then
+                local fire = Instance.new("Fire")
+                fire.Parent = plr.Character.HumanoidRootPart
+            end
+        end
+        wait(0.1)
+    end
+end)
+
+SizeToggleButton.MouseButton1Click:Connect(function()
+    membesar = not membesar
+    SizeToggleButton.Text = membesar and "Matikan Membesar" or "Nyalain Membesar"
+end)
+
+SizeSlider.Value = size
+SizeSlider:GetPropertyChangedSignal("Value"):Connect(function()
+    size = SizeSlider.Value
+end)
+
+FlinkButton.MouseButton1Click:Connect(function()
+    flink = not flink
+    FlinkButton.Text = flink and "Stop Flink" or "Flink All Player"
+end)
+
+-- Loop rusuh
+while true do
+    if rusuh then
+        for _, plr in pairs(game.Players:GetPlayers()) do
+            if plr ~= player and plr.Character then
+                plr.Character.Humanoid.Health = 0
+                local explosion = Instance.new("Explosion")
+                explosion.Position = plr.Character.HumanoidRootPart.Position
+                explosion.Parent = game.Workspace
+            end
+        end
+    end
+    
+    if membesar and player.Character then
+        player.Character.HumanoidRootPart.Size = Vector3.new(size, size, size)
+        player.Character.HumanoidRootPart.Transparency = 0.5
+    end
+    
+    if flink then
+        for _, plr in pairs(game.Players:GetPlayers()) do
+            if plr ~= player and plr.Character then
+                local fling = Instance.new("Fling")
+                fling.Parent = plr.Character.HumanoidRootPart
+                fling.Force = 100000
+                fling.ApplyRelative = true
+                fling:ApplyImpulse(Vector3.new(math.random(-100, 100), math.random(50, 100), math.random(-100, 100)))
+            end
+        end
+    end
+    
+    wait(0.1)
+end
+
